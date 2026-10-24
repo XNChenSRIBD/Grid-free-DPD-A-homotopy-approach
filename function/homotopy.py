@@ -29,7 +29,6 @@ def homotopy(covariance, sensors, frequencies, alpha0, tau=0.001, initial=None):
     omega = 2.0 * np.pi * frequencies
     spectral_coordinate = (2.0 * frequencies / bandwidth) ** 2
     trace = np.trace(covariance, axis1=1, axis2=2).real
-    difference_step = np.cbrt(epsilon) * diameter
     inward_normals = orientation * np.column_stack(
         (-edges[:, 1], edges[:, 0])
     ) / edge_lengths[:, None]
@@ -80,97 +79,6 @@ def homotopy(covariance, sensors, frequencies, alpha0, tau=0.001, initial=None):
 
         def projected_residual(point, gradient):
             return point - project(point + diameter_squared * gradient)
-
-        def position_precision(point, gradient):
-            # Linearize the projected stationarity equation R(p)=0. This keeps
-            # a small gradient in a flat landscape from ending correction early.
-            jacobian = np.empty((2, 2))
-            hessian = np.empty((2, 2))
-            for axis in range(2):
-                offset = np.zeros(2)
-                offset[axis] = difference_step
-                plus, minus = point + offset, point - offset
-                _, gradient_plus = evaluate(plus, True)
-                _, gradient_minus = evaluate(minus, True)
-                if (gradient_plus is None or gradient_minus is None
-                        or not np.all(np.isfinite(gradient_plus))
-                        or not np.all(np.isfinite(gradient_minus))):
-                    return False, None
-                jacobian[:, axis] = (
-                    projected_residual(plus, gradient_plus)
-                    - projected_residual(minus, gradient_minus)
-                ) / (2.0 * difference_step)
-                hessian[:, axis] = (gradient_plus - gradient_minus) / (2.0 * difference_step)
-            hessian = 0.5 * (hessian + hessian.T)
-            if not np.all(np.isfinite(jacobian)) or not np.all(np.isfinite(hessian)):
-                return False, None
-            if np.linalg.cond(jacobian) >= 1.0 / np.sqrt(epsilon):
-                return False, hessian
-            delta = np.linalg.solve(jacobian, -projected_residual(point, gradient))
-            prediction = point + delta
-            feasibility_error = np.linalg.norm(project(prediction) - prediction)
-            feasibility_tolerance = 64.0 * epsilon * max(
-                1.0, diameter, np.linalg.norm(point), np.linalg.norm(prediction)
-            )
-            precise = (np.linalg.norm(delta) / diameter <= tau / 10.0
-                       and feasibility_error <= feasibility_tolerance)
-            return precise, hessian
-
-        def stable_maximum(point, gradient, value, hessian):
-            # At an interior maximum all curvatures must be negative. On an
-            # edge, only tangential curvature matters for an outward gradient.
-            position_scale = max(
-                1.0, diameter, np.linalg.norm(point), np.max(np.linalg.norm(sensors, axis=1))
-            )
-            boundary_roundoff = 64.0 * epsilon * position_scale
-            gradient_scale = max(
-                np.linalg.norm(gradient), np.linalg.norm(hessian, ord=2) * diameter,
-                abs(value) / diameter, 1.0 / diameter,
-            )
-            gradient_roundoff = np.sqrt(epsilon) * gradient_scale
-            curvature_roundoff = np.sqrt(epsilon) * max(
-                np.linalg.norm(hessian, ord=2), gradient_scale / diameter
-            )
-            relative = point - sensors
-            signed_distance = orientation * (
-                edges[:, 0] * relative[:, 1] - edges[:, 1] * relative[:, 0]
-            ) / edge_lengths
-            active = np.flatnonzero(signed_distance <= boundary_roundoff)
-            largest_curvature = np.linalg.eigvalsh(hessian)[-1]
-            if np.min(signed_distance) < -boundary_roundoff:
-                return False
-            if len(active) == 0:
-                return largest_curvature < -curvature_roundoff
-            if len(active) == 1:
-                edge = active[0]
-                tangent = edges[edge] / edge_lengths[edge]
-                inward_gradient = gradient @ inward_normals[edge]
-                if (inward_gradient > gradient_roundoff
-                        or tangent @ hessian @ tangent >= -curvature_roundoff):
-                    return False
-                if inward_gradient >= -gradient_roundoff:
-                    return largest_curvature < -curvature_roundoff
-                return True
-            return False
-
-        def stationary_maximum(point, value, hessian):
-            # At machine-level stationarity, rule out a saddle by probing the
-            # feasible Hessian directions and any nearby polygon edge.
-            _, eigenvectors = np.linalg.eigh(hessian)
-            directions = [eigenvectors[:, 0], eigenvectors[:, 1]]
-            relative = point - sensors
-            distance = np.abs(
-                edges[:, 0] * relative[:, 1] - edges[:, 1] * relative[:, 0]
-            ) / edge_lengths
-            for edge in np.flatnonzero(distance <= difference_step):
-                directions.append(edges[edge] / edge_lengths[edge])
-            roundoff = 64.0 * epsilon * max(1.0, abs(value))
-            for direction in directions:
-                for sign in (-1.0, 1.0):
-                    probe_value = evaluate(project(point + sign * difference_step * direction))
-                    if not np.isfinite(probe_value) or probe_value > value + roundoff:
-                        return False
-            return True
 
         def vertex_direction(point, vertex):
             # Distance is nonsmooth at a sensor. Its one-sided derivative is
@@ -240,15 +148,7 @@ def homotopy(covariance, sensors, frequencies, alpha0, tau=0.001, initial=None):
             if not np.isfinite(residual):
                 return point, False
             if residual <= pg_tolerance:
-                precise, hessian = position_precision(point, gradient)
-                if precise:
-                    stable = stable_maximum(point, gradient, value, hessian)
-                    if not stable and residual <= 64.0 * epsilon:
-                        return point, False
-                    if stable:
-                        if residual <= 64.0 * epsilon and not stationary_maximum(point, value, hessian):
-                            return point, False
-                        return point, True
+                return point, True
             if update == max_updates:
                 return point, False
 

@@ -40,6 +40,6 @@ The receiver coordinates are listed directly in each scene script. Both scenes u
 - **Vanilla:** largest eigenvalue of the phase-compensated covariance sum, maximized on the static grid.
 - **Contextual:** minimum constrained MVDR cost; known path-loss exponent 2, 99% amplitude-ratio interval, MM tolerance 1e-7 and at most 500 updates per candidate.
 - **LRMC:** evaluate a fixed seeded 30% sample of the same ML grid, normalize its scores, and complete the map with 50 SVT-ADMM iterations (ρ = 0.05).
-- **Homotopy:** Gaussian frequency weighting, adaptive smoothing-parameter continuation, and BB–Armijo projected-gradient correction; starts at (0, 0), uses τ = 0.001, and ends at the unsmoothed objective. Projection uses the receiver convex hull.
+- **Homotopy:** Gaussian frequency weighting, adaptive smoothing-parameter continuation, and BB–Armijo projected-gradient correction; starts at (0, 0) and uses τ = 0.001. Each corrector stops when its normalized projected-gradient residual is at most 1e-4. Projection uses the receiver convex hull.
 
 All shared numerical and plotting functions are in `function/`. No previous experiment files are needed.

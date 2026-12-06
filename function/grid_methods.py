@@ -48,7 +48,7 @@ def project_amplitudes(direction, lower, upper):
 
 
 def contextual(covariance, points, sensors, frequencies):
-    """Contextual-Exact: constrained MVDR, gamma=2, 99% shadowing interval."""
+    """Contextual: constrained MVDR, gamma=2, 99% shadowing interval."""
     distances = np.linalg.norm(points[:, None] - sensors[None], axis=2)
     steering = np.exp(-2j * np.pi * frequencies[None, :, None] * distances[:, None] / C0)
     matrix = np.einsum("gkm,kmn,gkn->gmn", steering.conj(), np.linalg.inv(covariance),

@@ -1,0 +1,35 @@
+{
+  "setup": "1km_snr_m20",
+  "snr_db": -20,
+  "trials_per_method": 50,
+  "groups": [
+    {
+      "method": "Vanilla",
+      "n": 50,
+      "mean_error_m": 4.917735214814126,
+      "median_error_m": 3.8694314827891754,
+      "mean_runtime_ms": 291.952406000637
+    },
+    {
+      "method": "Contextual",
+      "n": 50,
+      "mean_error_m": 4.853741384454532,
+      "median_error_m": 3.8694314827891754,
+      "mean_runtime_ms": 775.6614980011364
+    },
+    {
+      "method": "LRMC",
+      "n": 50,
+      "mean_error_m": 28.229359482956042,
+      "median_error_m": 7.06912300076891,
+      "mean_runtime_ms": 136.69023999915225
+    },
+    {
+      "method": "Homotopy",
+      "n": 50,
+      "mean_error_m": 304.1700121516,
+      "median_error_m": 338.3118348377385,
+      "mean_runtime_ms": 377.37222999945516
+    }
+  ]
+}

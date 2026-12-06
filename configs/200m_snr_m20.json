@@ -1,0 +1,52 @@
+{
+  "setup": "200m_snr_m20",
+  "scale": "200m",
+  "scene_label": "200 m × 200 m",
+  "snr_db": -20,
+  "snapshots": 512,
+  "trials": 100,
+  "cp_length": 16,
+  "sensors_m": [
+    [
+      -95.0,
+      31.0
+    ],
+    [
+      -59.0,
+      -81.0
+    ],
+    [
+      59.0,
+      -81.0
+    ],
+    [
+      95.0,
+      31.0
+    ],
+    [
+      0.0,
+      100.0
+    ]
+  ],
+  "truth_m": [
+    -27.35,
+    -16.42
+  ],
+  "half_width_m": 100.0,
+  "grid_axis_points": 101,
+  "alpha0": 24.0,
+  "tau": 0.001,
+  "initial_seed": 20261206,
+  "scale_tag": 200,
+  "lrmc_seed_base": 20261206,
+  "methods": [
+    "Vanilla",
+    "Contextual",
+    "LRMC",
+    "Homotopy"
+  ],
+  "template": "data/mc_template.npz",
+  "sample_rate_hz": 12800000.0,
+  "c0_m_s": 299792458.0,
+  "reference_station_1based": 1
+}

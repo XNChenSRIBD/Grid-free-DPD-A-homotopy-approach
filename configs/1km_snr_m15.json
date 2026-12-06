@@ -1,0 +1,52 @@
+{
+  "setup": "1km_snr_m15",
+  "scale": "1km",
+  "scene_label": "1 km × 1 km",
+  "snr_db": -15,
+  "snapshots": 512,
+  "trials": 50,
+  "cp_length": 64,
+  "sensors_m": [
+    [
+      -475.0,
+      155.0
+    ],
+    [
+      -295.0,
+      -405.0
+    ],
+    [
+      295.0,
+      -405.0
+    ],
+    [
+      475.0,
+      155.0
+    ],
+    [
+      0.0,
+      500.0
+    ]
+  ],
+  "truth_m": [
+    -136.75,
+    -82.10000000000001
+  ],
+  "half_width_m": 500.0,
+  "grid_axis_points": 101,
+  "alpha0": 250.0,
+  "tau": 0.001,
+  "initial_seed": 20261206,
+  "scale_tag": 1000,
+  "lrmc_seed_base": 20261206,
+  "methods": [
+    "Vanilla",
+    "Contextual",
+    "LRMC",
+    "Homotopy"
+  ],
+  "template": "data/mc_template.npz",
+  "sample_rate_hz": 12800000.0,
+  "c0_m_s": 299792458.0,
+  "reference_station_1based": 1
+}

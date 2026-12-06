@@ -3,18 +3,18 @@
 import numpy as np
 
 
-def generate_observation(sensors, truth, cp_length, snr_db=-15, seed=20260924):
+def generate_observation(sensors, truth, cp_length, snr_db=-15, seed=20260924,
+                         snapshots=512):
     """Return sample covariance (frequency, station, station) and frequencies.
 
     SNR is the received time-domain signal-to-noise power ratio at station 1.
     All stations use the same noise variance and a common receive FFT window.
-    The channel is constant across the 128 received OFDM symbols.
+    The channel is constant across all received OFDM symbols.
     """
     rng = np.random.default_rng(seed)
     sensors = np.asarray(sensors, dtype=float)
     truth = np.asarray(truth, dtype=float)
     fft_size = 128
-    snapshots = 128
     sample_rate = 12.8e6
     c0 = 299792458.0
     active_bins = np.arange(-50, 51)

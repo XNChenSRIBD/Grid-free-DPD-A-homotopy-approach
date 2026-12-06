@@ -1,3 +1,7 @@
 __pycache__/
 *.pyc
 results_*.npz
+landscape_*.pdf
+results/*/inputs/
+results/*/checkpoint.json
+results/*/exception.json

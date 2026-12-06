@@ -3,7 +3,7 @@
 import numpy as np
 
 
-def homotopy(covariance, sensors, frequencies, alpha0, tau=0.001, initial=None):
+def homotopy(covariance, sensors, frequencies, alpha0, initial, tau=0.001):
     """Return the continuous position estimate inside the sensor polygon.
 
     Sensors are ordered around the convex polygon. Alpha decreases from alpha0
@@ -179,7 +179,7 @@ def homotopy(covariance, sensors, frequencies, alpha0, tau=0.001, initial=None):
             else:
                 return point, False
 
-    initial = np.zeros(2) if initial is None else np.asarray(initial, dtype=float)
+    initial = np.asarray(initial, dtype=float)
     point, success = correct(alpha0, initial)
     if not success:
         return point

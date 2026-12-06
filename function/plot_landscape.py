@@ -1,5 +1,7 @@
 """Display the original ML landscape and the four position estimates."""
 
+from pathlib import Path
+
 import matplotlib.pyplot as plt
 import matplotlib.patheffects as effects
 from matplotlib.patches import Rectangle
@@ -9,7 +11,7 @@ from .grid_methods import ml_spectrum
 
 
 def plot_landscape(covariance, sensors, frequencies, truth, estimates,
-                   runtimes_ms, grid_axis, half_width, output_path, snr_db):
+                   runtimes_ms, grid_axis, half_width, output_path, snr_db, initial):
     """Dense maps are evaluated here only after all estimates have been computed."""
     plt.rcParams.update({
         "font.family": "serif",
@@ -51,6 +53,14 @@ def plot_landscape(covariance, sensors, frequencies, truth, estimates,
                                      effects.Normal()])
 
     mark_positions(ax)
+    ax.plot(*initial, marker="x", markersize=8, color="white", markeredgewidth=1.5,
+            linestyle="none", zorder=5,
+            path_effects=[effects.Stroke(linewidth=2.5, foreground="black"),
+                          effects.Normal()])
+    ax.annotate("Initial point", initial, xytext=(-8, 0), textcoords="offset points",
+                ha="right", va="center", color="white", fontsize=9, zorder=5,
+                path_effects=[effects.Stroke(linewidth=2, foreground="black"),
+                              effects.Normal()])
     ax.plot(sensors[:, 0], sensors[:, 1], marker="v", markersize=8,
             color="white", markeredgecolor="black", linestyle="none",
             label="Receivers", zorder=3, clip_on=False)
@@ -95,4 +105,6 @@ def plot_landscape(covariance, sensors, frequencies, truth, estimates,
     inset.set_ylabel(r"$y$ (m)", fontsize=8, labelpad=2)
     inset.tick_params(labelsize=8, direction="in", length=3, pad=3)
     fig.savefig(output_path, dpi=300, bbox_inches="tight")
-    plt.show()
+    fig.savefig(Path(output_path).with_suffix(".pdf"), bbox_inches="tight")
+    if plt.get_backend().lower() != "agg":
+        plt.show()

@@ -95,9 +95,13 @@ def _finish(config, output, records):
     }
     _save_json(output / "summary.json", summary)
     from .plot_error_pdf import plot_error_pdf
-    paths = plot_error_pdf(errors, config["scene_label"], config["snr_db"],
-                           REPOSITORY_ROOT / "figures" / f"{config['setup']}_error_pdf")
-    return {suffix: str(path) for suffix, path in paths.items()}
+    paths = {}
+    for method in METHODS:
+        outputs = plot_error_pdf(
+            {method: errors[method]}, config["scene_label"], config["snr_db"],
+            REPOSITORY_ROOT / "figures" / f"{config['setup']}_{method.lower()}_error_pdf")
+        paths[method] = {suffix: str(path) for suffix, path in outputs.items()}
+    return paths
 
 
 def run_experiment(config, output_dir=None, plot_only=False):

@@ -9,52 +9,47 @@ import numpy as np
 
 
 def plot_error_pdf(errors_by_method, scene_label, snr_db, output_stem):
-    """Save a shared-bin error histogram as a vector PDF and a 600-dpi PNG.
+    """Save one method's error histogram as a vector PDF and a 600-dpi PNG.
 
-    ``errors_by_method`` maps Vanilla, Contextual, LRMC, or Homotopy to a
-    nonempty one-dimensional array of errors in metres. All samples must be
+    ``errors_by_method`` contains exactly one of Vanilla, Contextual, LRMC,
+    or Homotopy and its nonempty 1-D array of errors in metres. All samples must be
     finite and nonnegative; none are filtered. Bins are selected by NumPy's
-    auto rule (Freedman--Diaconis and Sturges) on the pooled samples over the full error range.
+    auto rule (Freedman--Diaconis and Sturges) over that method's full error range.
+    Constant positive samples use the Sturges bin count over the same range.
     An all-zero data set uses one unit-width bin starting at zero.
 
     ``output_stem`` is a path without the PDF/PNG extension. The return value
     maps ``"pdf"`` and ``"png"`` to the saved pathlib.Path objects.
     """
-    styles = {
-        "Vanilla": ("#0072B2", "-"),
-        "Contextual": ("#E69F00", "--"),
-        "LRMC": ("#009E73", "-."),
-        "Homotopy": ("#D55E00", ":"),
+    colors = {
+        "Vanilla": "#0072B2",
+        "Contextual": "#E69F00",
+        "LRMC": "#009E73",
+        "Homotopy": "#D55E00",
     }
-    if not errors_by_method:
-        raise ValueError("At least one method's errors are required")
-    unknown = set(errors_by_method) - set(styles)
-    if unknown:
-        raise ValueError(f"Unknown method labels: {sorted(unknown)}")
+    if len(errors_by_method) != 1:
+        raise ValueError("Plot exactly one method per histogram")
 
-    errors = {}
-    for name in styles:
-        if name not in errors_by_method:
-            continue
-        values = np.asarray(errors_by_method[name], dtype=float)
-        if values.ndim != 1 or values.size == 0:
-            raise ValueError(f"{name} errors must be a nonempty 1-D array")
-        if not np.all(np.isfinite(values)) or np.any(values < 0):
-            raise ValueError(f"{name} errors must be finite and nonnegative")
-        errors[name] = values
+    name, values = next(iter(errors_by_method.items()))
+    if name not in colors:
+        raise ValueError(f"Unknown method label: {name}")
+    values = np.asarray(values, dtype=float)
+    if values.ndim != 1 or values.size == 0:
+        raise ValueError(f"{name} errors must be a nonempty 1-D array")
+    if not np.all(np.isfinite(values)) or np.any(values < 0):
+        raise ValueError(f"{name} errors must be finite and nonnegative")
     snr_db = float(snr_db)
     if not np.isfinite(snr_db):
         raise ValueError("SNR must be finite")
 
-    pooled = np.concatenate(list(errors.values()))
-    maximum = float(np.max(pooled))
+    maximum = float(np.max(values))
     upper = maximum if maximum > 0 else 1.0
-    edges = np.histogram_bin_edges(pooled, bins="auto", range=(0.0, upper))
+    edges = np.histogram_bin_edges(values, bins="auto", range=(0.0, upper))
+    if maximum > 0 and np.ptp(values) == 0:
+        bin_count = int(np.ceil(np.log2(values.size) + 1))
+        edges = np.linspace(0.0, upper, bin_count + 1)
     widths = np.diff(edges)
-    densities = {
-        name: np.histogram(values, bins=edges)[0] / (values.size * widths)
-        for name, values in errors.items()
-    }
+    density = np.histogram(values, bins=edges)[0] / (values.size * widths)
     stem = Path(output_stem)
     outputs = {suffix: Path(f"{stem}.{suffix}") for suffix in ("pdf", "png")}
     stem.parent.mkdir(parents=True, exist_ok=True)
@@ -76,24 +71,19 @@ def plot_error_pdf(errors_by_method, scene_label, snr_db, output_stem):
         "savefig.facecolor": "white",
     }
     with plt.rc_context(style):
-        fig, ax = plt.subplots(figsize=(3.5, 2.65), layout="constrained")
+        fig, ax = plt.subplots(figsize=(3.5, 2.65))
+        fig.subplots_adjust(left=0.23, bottom=0.22, right=0.98, top=0.80)
         try:
-            for name, density in densities.items():
-                color, linestyle = styles[name]
-                if len(errors) == 1:
-                    ax.bar(edges[:-1], density, width=widths, align="edge",
-                           facecolor=to_rgba(color, 0.22), edgecolor=color,
-                           linewidth=0.75, label=name, zorder=3)
-                else:
-                    ax.stairs(density, edges, color=color,
-                              linestyle=linestyle, linewidth=1.25,
-                              label=name, zorder=3)
+            color = colors[name]
+            ax.bar(edges[:-1], density, width=widths, align="edge",
+                   facecolor=to_rgba(color, 0.22), edgecolor=color,
+                   linewidth=0.75, zorder=3)
 
             ax.set(xlim=(0.0, upper), ylim=(0.0, None),
                    xlabel="Localization error (m)",
                    ylabel=r"Probability density ($\mathrm{m}^{-1}$)")
             snr_text = f"{snr_db:g}".replace("-", "\N{MINUS SIGN}")
-            ax.set_title(f"{scene_label}, SNR = {snr_text} dB", pad=7)
+            ax.set_title(f"{name}\n{scene_label}, SNR = {snr_text} dB", pad=7)
             ax.tick_params(direction="in", top=True, right=True,
                            length=3, width=0.7)
             for axis in (ax.xaxis, ax.yaxis):
@@ -101,7 +91,6 @@ def plot_error_pdf(errors_by_method, scene_label, snr_db, output_stem):
                 formatter.set_powerlimits((-3, 4))
                 axis.set_major_formatter(formatter)
             ax.grid(axis="y", color="0.88", linewidth=0.4, zorder=0)
-            ax.legend(loc="best", frameon=False, handlelength=2.2)
             fig.savefig(outputs["pdf"], format="pdf")
             fig.savefig(outputs["png"], format="png", dpi=600)
         finally:

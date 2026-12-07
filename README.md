@@ -70,7 +70,7 @@ python run_mc.py configs/1km_snr_m15.json
 python run_mc.py configs/1km_snr_m10.json
 ```
 
-Each setup produces four-method probability-density histograms of localization error, saved as vector PDF and 600 dpi PNG files in `figures/`. Estimates, errors, and runtimes are saved as JSON and CSV files in `results/`.
+Each setup produces separate probability-density histograms of localization error, saved as vector PDF and 600 dpi PNG files in `figures/`. Estimates, errors, and runtimes are saved as JSON and CSV files in `results/`.
 
 To plot saved results:
 
@@ -78,8 +78,20 @@ To plot saved results:
 python run_mc.py configs/200m_snr_m20.json --plot-only
 ```
 
-| SNR | 200 m × 200 m | 1 km × 1 km |
-|---|---|---|
-| −20 dB | ![200 m, −20 dB](figures/200m_snr_m20_error_pdf.png) | ![1 km, −20 dB](figures/1km_snr_m20_error_pdf.png) |
-| −15 dB | ![200 m, −15 dB](figures/200m_snr_m15_error_pdf.png) | ![1 km, −15 dB](figures/1km_snr_m15_error_pdf.png) |
-| −10 dB | ![200 m, −10 dB](figures/200m_snr_m10_error_pdf.png) | ![1 km, −10 dB](figures/1km_snr_m10_error_pdf.png) |
+### 200 m × 200 m
+
+| Method | −20 dB | −15 dB | −10 dB |
+|---|---|---|---|
+| Vanilla | ![Vanilla, 200 m, −20 dB](figures/200m_snr_m20_vanilla_error_pdf.png) | ![Vanilla, 200 m, −15 dB](figures/200m_snr_m15_vanilla_error_pdf.png) | ![Vanilla, 200 m, −10 dB](figures/200m_snr_m10_vanilla_error_pdf.png) |
+| Contextual | ![Contextual, 200 m, −20 dB](figures/200m_snr_m20_contextual_error_pdf.png) | ![Contextual, 200 m, −15 dB](figures/200m_snr_m15_contextual_error_pdf.png) | ![Contextual, 200 m, −10 dB](figures/200m_snr_m10_contextual_error_pdf.png) |
+| LRMC | ![LRMC, 200 m, −20 dB](figures/200m_snr_m20_lrmc_error_pdf.png) | ![LRMC, 200 m, −15 dB](figures/200m_snr_m15_lrmc_error_pdf.png) | ![LRMC, 200 m, −10 dB](figures/200m_snr_m10_lrmc_error_pdf.png) |
+| Homotopy | ![Homotopy, 200 m, −20 dB](figures/200m_snr_m20_homotopy_error_pdf.png) | ![Homotopy, 200 m, −15 dB](figures/200m_snr_m15_homotopy_error_pdf.png) | ![Homotopy, 200 m, −10 dB](figures/200m_snr_m10_homotopy_error_pdf.png) |
+
+### 1 km × 1 km
+
+| Method | −20 dB | −15 dB | −10 dB |
+|---|---|---|---|
+| Vanilla | ![Vanilla, 1 km, −20 dB](figures/1km_snr_m20_vanilla_error_pdf.png) | ![Vanilla, 1 km, −15 dB](figures/1km_snr_m15_vanilla_error_pdf.png) | ![Vanilla, 1 km, −10 dB](figures/1km_snr_m10_vanilla_error_pdf.png) |
+| Contextual | ![Contextual, 1 km, −20 dB](figures/1km_snr_m20_contextual_error_pdf.png) | ![Contextual, 1 km, −15 dB](figures/1km_snr_m15_contextual_error_pdf.png) | ![Contextual, 1 km, −10 dB](figures/1km_snr_m10_contextual_error_pdf.png) |
+| LRMC | ![LRMC, 1 km, −20 dB](figures/1km_snr_m20_lrmc_error_pdf.png) | ![LRMC, 1 km, −15 dB](figures/1km_snr_m15_lrmc_error_pdf.png) | ![LRMC, 1 km, −10 dB](figures/1km_snr_m10_lrmc_error_pdf.png) |
+| Homotopy | ![Homotopy, 1 km, −20 dB](figures/1km_snr_m20_homotopy_error_pdf.png) | ![Homotopy, 1 km, −15 dB](figures/1km_snr_m15_homotopy_error_pdf.png) | ![Homotopy, 1 km, −10 dB](figures/1km_snr_m10_homotopy_error_pdf.png) |
